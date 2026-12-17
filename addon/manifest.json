@@ -1,0 +1,19 @@
+{
+  "manifest_version": 2,
+  "name": "研读 · PaperDesk for Zotero",
+  "description": "在 PDF 侧栏选模型、读图、按页追问，将原文与笔记按需写入 Obsidian。",
+  "version": "0.2.0",
+  "author": "PaperDesk contributors",
+  "icons": {
+    "48": "book.svg",
+    "96": "book.svg"
+  },
+  "applications": {
+    "zotero": {
+      "id": "paperdesk@local.research",
+      "update_url": "https://paperdesk.invalid/updates.json",
+      "strict_min_version": "10.0",
+      "strict_max_version": "10.0.*"
+    }
+  }
+}

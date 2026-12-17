@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; img-src 'self' data:; style-src 'unsafe-inline'; connect-src 'none'">
+<title>研读 PaperDesk · 离线交互示例</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#1a342f;background:#ecefea;font:14px/1.5 "Segoe UI","Microsoft YaHei",sans-serif;padding:30px 3.6% 42px}
+main{max-width:1160px;margin:auto}
+header,.brand,.shell,.actionsTop{display:flex;align-items:center}header{margin-bottom:24px;gap:15px;justify-content:space-between}
+.brand{gap:10px;font-size:24px;font-weight:700;letter-spacing:-.6px}.brand img{width:37px}small{font-weight:500;font-size:13px;color:#61746e;letter-spacing:0}
+.label{font-size:12px;font-weight:600;color:#137366;letter-spacing:1.5px}
+.shell{border:1px solid #cad5ce;background:white;box-shadow:0 14px 46px #192f2910;border-radius:15px;align-items:stretch;overflow:hidden}
+.viewer{background:#dde4df;flex:1;min-width:0}.actionsTop{padding:13px 20px;background:#f7f9f7;justify-content:space-between;border-bottom:1px solid #ced8d3;color:#526864;font-size:13px}
+.viewer button,header button{font:inherit;padding:6px 13px;border:0;border-radius:6px;color:#fff;background:#096c61;cursor:pointer}
+article{margin:24px auto;max-width:86%;background:#fff;padding:34px 8% 26px;color:#252925;font-family:Georgia,serif;box-shadow:0 2px 7px #193c3210}
+article h1{font:700 clamp(24px,2.4vw,35px)/1.05 Georgia;margin:9px 0 16px}
+article h2{font-size:18px;margin:16px 0 5px}p{margin:5px 0 13px}article p{font-size:16px;line-height:1.48}
+mark{background:#ffedb3;color:inherit;cursor:pointer}article small{font:11px "Segoe UI",sans-serif;letter-spacing:1.35px}svg{display:block;width:100%;max-height:180px;background:#f4f6f4;margin:18px 0 9px}
+aside{width:35%;min-width:345px;max-width:425px;border-left:1px solid #ced8d3;padding:14px 18px;background:white}
+h3{margin:3px;font-size:14px}aside .paperdesk{--pc:#08776b;gap:8px}aside .paperdesk .thread{max-height:unset}aside .paperdesk .question{font-size:14px}
+footer{color:#4b635c;display:flex;justify-content:space-between;gap:14px;margin-top:18px;align-items:center;flex-wrap:wrap}
+#notice{color:#0d766b;font-weight:600}.note{max-height:160px;white-space:pre-wrap;overflow:auto}
+@media(prefers-color-scheme:dark){aside{background:#182b2b;color:#eefaf4;--material-background:#182b2b}}
+@media(max-width:760px){.shell{display:block}aside{width:auto;min-width:0;max-width:none}.brand{font-size:20px}header small{display:none}article{max-width:95%;padding:23px}.actionsTop{gap:9px}header{flex-wrap:wrap}}
+</style>
+</head>
+<body><main>
+<header><div class="brand"><img alt="" src="../addon/book.svg">研读 PaperDesk <small> / &nbsp; Zotero 10</small></div>
+<div class="label">离线演示 · 示例数据</div></header>
+<div class="shell">
+<section class="viewer">
+<div class="actionsTop"><span>Motion Study.pdf &nbsp; / &nbsp; 第 2 页</span><button id="pick">问研读</button></div>
+<article>
+<small>ROBOT LEARNING &nbsp; / &nbsp; ILLUSTRATIVE EXAMPLE</small>
+<h1>How often should a robot<br>replan its movements?</h1>
+<p>We consider a robot reaching for a moving block. A camera supplies a new view of the table at each control step.</p>
+<h2>2 &nbsp; Receding horizon control</h2>
+<p><mark>At each update, the policy predicts eight actions. The robot executes the first two and plans again from a fresh observation.</mark> The prediction horizon and the number of actions actually executed can differ.</p>
+<svg viewBox="0 0 500 146" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="两次预测各有八步，每次执行前两步">
+<defs><g id="steps"><rect width="32" height="30" rx="3" fill="#08776b"/><rect x="36" width="32" height="30" rx="3" fill="#08776b"/>
+<g fill="#c3dad3"><rect x="72" width="32" height="30" rx="3"/><rect x="108" width="32" height="30" rx="3"/><rect x="144" width="32" height="30" rx="3"/><rect x="180" width="32" height="30" rx="3"/><rect x="216" width="32" height="30" rx="3"/><rect x="252" width="32" height="30" rx="3"/></g></g></defs>
+<g font-family="Arial" font-size="13" fill="#24544d"><text x="19" y="46">Plan 1</text><text x="19" y="86">Plan 2</text><use href="#steps" x="101" y="26"/><use href="#steps" x="173" y="67"/>
+<path stroke="#b87d26" stroke-dasharray="4,3" d="M171 10V105"/><rect x="101" y="118" width="11" height="11" rx="2" fill="#08776b"/><text x="119" y="128">Executed</text><rect x="238" y="118" width="11" height="11" rx="2" fill="#c3dad3"/><text x="256" y="128">Predicted only</text></g>
+</svg>
+<p><strong>Figure 1.</strong> Replanning after two steps. The second plan can change with the position of the block.</p>
+</article></section>
+<aside><h3>研读</h3><div id="panel"></div></aside></div>
+<footer><span>可试用「问研读」、页码和「存入笔记」。回复为预设示例，不联网，不写入文件。</span><span id="notice" role="status"></span></footer>
+</main>
+<script src="../addon/logic.js"></script><script src="../addon/ui.js"></script><script src="demo.js"></script></body></html>

@@ -1,0 +1,16 @@
+dist/
+work/
+__pycache__/
+*.pyc
+*.log
+*.xpi
+*.sqlite*
+*.pdf
+.env*
+*.key
+*.pem
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+node_modules/
