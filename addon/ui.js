@@ -89,6 +89,46 @@ function makePanel(body,doc,reader,meta) {
     ["查证据","作者的核心结论由哪组实验支持？说明基线、条件和还不能证明的部分。"]
   ]) button(tips,label,()=>{input.value=text;input.focus();});
   const memo=elForNotes();
+  const draft=[];
+  const slides=el(root,"details","slides");
+  const slideTitle=el(slides,"summary","","学术 PPT");
+  const sheet=el(slides,"div","stack");
+  el(sheet,"div","muted","把回答或摘录加入汇报，保存成含正文与回链的本地网页。离线编辑后可导出 PPTX。关掉标签页会清空未保存的稿件。");
+  const queue=el(sheet,"div","stack");
+  const slideControls=el(sheet,"div","row");
+  function drawDraft(){
+    queue.replaceChildren();
+    slideTitle.textContent="学术 PPT"+(draft.length?" · "+draft.length+" 条":"");
+    draft.forEach((entry,i)=>{
+      const row=el(queue,"div","row");
+      el(row,"span","hint",(i+1)+". "+(entry.question||entry.memo||entry.quote).slice(0,36));
+      button(row,"移除",()=>{draft.splice(i,1);drawDraft();},"link");
+    });
+    exportBtn.disabled=copyDraft.disabled=!draft.length;
+  }
+  function enqueue(entry){
+    Logic.asDeck(meta,[entry]);
+    if(draft.length>=200)throw Error("最多添加 200 条。");
+    if(!draft.includes(entry)) draft.push(entry);
+    slides.open=true;drawDraft();
+    message("已加入「学术 PPT」。可继续添加，或点「保存并编辑」。");
+  }
+  button(slideControls,"加入选文",()=>{
+    if(!pick||mode!=="pick")throw Error("请先划选原文，点击「问研读」。");
+    enqueue({quote:pick.text,pages:[pick.n]});
+  });
+  const exportBtn=button(slideControls,"保存并编辑",async b=>{
+    b.disabled=true;
+    try{
+      if(await PaperDesk.savePresentation(Logic.asDeck(meta,draft)))
+        message("已保存本地编辑网页。编辑后请另存草稿或导出 PPTX。");
+    } finally {drawDraft();}
+  },"primary");
+  const copyDraft=button(slideControls,"复制稿件",()=>{
+    Zotero.Utilities.Internal.copyTextToClipboard(JSON.stringify(Logic.asDeck(meta,draft)));
+    message("已复制正文和回链。在网页编辑器点「粘贴内容」即可导入。");
+  },"link");
+  drawDraft();
   async function preview() {
     memo.preview.textContent=await Notes.read(meta);
     memo.preview.hidden=false;
@@ -135,7 +175,7 @@ function makePanel(body,doc,reader,meta) {
   provider.setAttribute("aria-label","模型服务");
   for(const [kind,p] of Object.entries(Profiles.presets)) option(provider,kind,p.name);
   const endpoint=field(form,"API Base URL","base-url","https://…/v1");
-  const exe=field(form,"本机 Codex 程序","cli","可执行文件的完整路径");
+  const exe=field(form,"本机 Codex 程序 · 留空自动查找","cli","可选，填写可执行文件的完整路径");
   const keyField=field(form,"API Key · 仅当前会话","api-key","不会写入偏好设置或笔记");
   keyField.type="password";
   const model=field(form,"模型 ID","model-id");
@@ -187,8 +227,8 @@ function makePanel(body,doc,reader,meta) {
     try {
       const route=intended();
       if (route.kind==="codex") {
-        if (exe.value.trim()) await Engine.configure(exe.value.trim());
-        else await Engine.cli();
+        await Engine.configure(exe.value.trim());
+        await Engine.cli();
       }
       const changed=active.context!==route.context||!!keyField.value.trim();
       active=Profiles.save(route,keyField.value);
@@ -215,7 +255,8 @@ function makePanel(body,doc,reader,meta) {
     keyField.placeholder=stored?"已配置 · 留空继续使用":"仅保存在内存中";
     test.textContent=local?"可留空模型 ID，由已登录的 Codex 选择。":(s.baseURL||"填写兼容接口的地址，不要在地址中放密钥。");
     if(local) {
-      try {const path=await Engine.cli();if(provider.value===kind&&!exe.value)exe.value=path;}
+      exe.value=Engine.configured?.()||"";
+      try {const path=await Engine.cli();if(provider.value===kind&&!exe.value)exe.placeholder=path;}
       catch(e){if(provider.value===kind)test.textContent=e.message;}
     }
   }
@@ -255,6 +296,7 @@ function makePanel(body,doc,reader,meta) {
     const row=el(thread,"div","row actions");
     for(const n of t.pages) button(row,"第 "+n+" 页",()=>reader.navigate({pageIndex:n-1}),"link");
     button(row,"存入笔记",b=>saveRecord(b,t));
+    button(row,"加入 PPT",()=>enqueue(t));
     button(row,"复制",()=>Zotero.Utilities.Internal.copyTextToClipboard(t.answer));
     thread.scrollTop=thread.scrollHeight;
   }

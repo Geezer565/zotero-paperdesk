@@ -111,6 +111,21 @@ var Logic = (() => {
     if (!fields.length) throw Error("还没有可保存的内容。");
     return fields.join("\n\n")+"\n\n来源 · "+links;
   }
-  return { clean, pages, source, prompt, citations, titlePart, matches, chapter, pdfLink, noteStart, block };
+  function asDeck(meta,records) {
+    validate(meta);
+    const title=redact(meta.title).replace(/\s+/g," ") || "文献汇报";
+    if(!records.length || records.length>200) throw Error("每份文稿请加入 1 至 200 条内容。");
+    const slides=records.map(row=>{
+      const refs=[...new Set(row.pages||[])];
+      const tag=refs.length?"PDF p. "+refs.join(", "):"全文 · 未定位具体页";
+      const body=redact(row.answer||row.memo||row.quote);
+      const heading=redact(row.question)||(row.memo?"我的笔记":"原文选段");
+      if(!body||heading.length>500||body.length>20000) throw Error("每条标题限 500 字、正文限 2 万字，请拆分后再添加。");
+      return {title:heading,body,source:(tag+(row.answer?" · AI 解读待核对":"")+" · "+title).slice(0,1000),
+        url:refs.length?pdfLink(meta,refs[0]):"zotero://select/"+meta.lib+"/items/"+meta.key};
+    });
+    return {format:"paperdesk/1",title:title.slice(0,120),slides};
+  }
+  return { clean, pages, source, prompt, citations, titlePart, matches, chapter, pdfLink, noteStart, block, asDeck };
 })();
 if (typeof module !== "undefined") module.exports = Logic;

@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<title>研读 PaperDesk · 从论文原文到组会 PPT</title>
+<link rel="icon" href="addon/book.svg">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f6f7f2;color:#12382f;font:16px/1.65 "Segoe UI","Microsoft YaHei",sans-serif}
+main{max-width:1210px;margin:auto;padding:0 4%}
+nav,footer,.brand,.actions{display:flex;align-items:center;gap:22px;flex-wrap:wrap}
+nav,footer{justify-content:space-between;padding:24px 0}
+.brand{gap:10px;font-weight:700;font-size:22px;letter-spacing:-.6px}
+.brand img{width:36px}
+a{color:#086f61;text-decoration:none;font-size:15px;font-weight:600}
+a:hover{text-decoration:underline}
+header{display:grid;grid-template-columns:43fr 57fr;gap:4%;align-items:center;margin:65px auto 80px}
+h1{font-size:clamp(38px,4vw,58px);line-height:1.2;letter-spacing:-.04em;margin:15px 0 24px}
+h1 em{font-style:normal;color:#08786a}
+p{color:#455f57;max-width:30em;margin:0 0 26px;font-size:17px}
+small,.tag{font-size:13px;color:#516b63}
+.tag{color:#08786a;font-weight:700;letter-spacing:1.3px}
+.actions{gap:18px;margin-bottom:12px}
+.primary{background:#066c5f;color:#fff;border-radius:9px;padding:12px 20px}
+.preview{width:100%;border:1px solid #c3d6cd;border-radius:14px;display:block;box-shadow:0 20px 50px #0c392313}
+section{border-block:1px solid #cfddd6;padding:40px 0;display:grid;grid-template-columns:56fr 44fr;align-items:center;gap:6%}
+h2{font-size:30px;line-height:1.28;margin:14px 0}
+@media(max-width:840px){header,section{grid-template-columns:1fr;gap:32px;margin:24px 0 28px}nav{gap:10px}nav .actions{margin:0}section>div{order:-1}main{padding-inline:6%}p{font-size:16px}h1{font-size:clamp(32px,7.6vw,50px)}}
+</style>
+</head>
+<body><main>
+<nav><div class="brand"><img alt="" src="addon/book.svg">研读 PaperDesk</div><div class="actions"><a href="https://github.com/Geezer565/zotero-paperdesk/blob/main/docs/guide.md">使用指南</a><a href="https://github.com/Geezer565/zotero-paperdesk">GitHub ↗</a></div></nav>
+<header>
+<div><div class="tag">ZOTERO 10.0.x　/　免费开源</div>
+<h1>从论文到组会，<br><em>每一页都有出处。</em></h1>
+<p>在 Zotero 里选一段原文，问自己选的模型。把回答存进 Obsidian，或做成可编辑的 PPT，随时点页码回到论文。</p>
+<div class="actions"><a class="primary" href="https://github.com/Geezer565/zotero-paperdesk/releases/latest/download/paperdesk.xpi">下载插件 ↓</a><a href="docs/demo.html">体验阅读侧栏 →</a></div>
+<small>把 XPI 拖进 Zotero 的「工具 → 插件」并确认安装。</small></div>
+<a href="docs/demo.html"><img class="preview" src="docs/preview.png" alt="研读侧栏交互演示，问题与回复均为示例"></a>
+</header>
+<section><a href="slides/"><img class="preview" src="docs/slides.png" alt="学术 PPT 编辑器"></a><div>
+<div class="tag">PAPERDESK SLIDES</div>
+<h2>把读过的段落讲给别人听</h2>
+<p>选好要讲的内容，调整顺序和标题。长段落会自动分页，导出的文字在 PowerPoint 中还能继续修改。</p>
+<div class="actions"><a class="primary" href="slides/">打开 PPT 编辑器 →</a></div><small>网页在你的浏览器中处理稿件。插件也自带离线编辑器。</small></div></section>
+<footer><small>插件免费，模型服务可能另外收费。AI 回答请对照原文核实。</small><a href="https://github.com/Geezer565/zotero-paperdesk/blob/main/PRIVACY.md">隐私与费用</a></footer>
+</main></body></html>

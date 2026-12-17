@@ -1,8 +1,8 @@
 {
   "manifest_version": 2,
   "name": "研读 · PaperDesk for Zotero",
-  "description": "在 PDF 侧栏选模型、读图、按页追问，将原文与笔记按需写入 Obsidian。",
-  "version": "0.2.0",
+  "description": "在 PDF 侧栏选模型、看图、按页查证，保存到 Obsidian，或直接制作可编辑的学术 PPT。",
+  "version": "0.3.0",
   "author": "PaperDesk contributors",
   "icons": {
     "48": "book.svg",

@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'none'; font-src 'self'; base-uri 'none'; form-action 'none'">
+  <title>PaperDesk · 学术演示编辑器</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="book" viewBox="0 0 24 24"><path d="M3 4q5-1 9 2 4-3 9-2v15q-5-1-9 2-4-3-9-2zM12 6v15M6 8l3 1m-3 3 3 1m6-4 3-1m-3 5 3-1"/></symbol>
+    <symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="down" viewBox="0 0 24 24"><path d="M12 4v16m-7-7 7 7 7-7"/></symbol>
+    <symbol id="up" viewBox="0 0 24 24"><path d="M12 20V4m-7 7 7-7 7 7"/></symbol>
+    <symbol id="prev" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+    <symbol id="next" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+    <symbol id="delete" viewBox="0 0 24 24"><path d="M4 6h16M9 6V3h6v3m3 0-1 15H7L6 6m4 4v7m4-7v7"/></symbol>
+    <symbol id="save" viewBox="0 0 24 24"><path d="M4 15v5h16v-5M12 3v12m-5-5 5 5 5-5"/></symbol>
+    <symbol id="open" viewBox="0 0 24 24"><path d="M3 18V5h7l2 3h8v3M3 19l3-8h16l-3 8z"/></symbol>
+    <symbol id="clip" viewBox="0 0 24 24"><path d="M8 5H4v16h16V5h-4M9 3h6v4H9zM8 12h8m-8 4h5"/></symbol>
+    <symbol id="launch" viewBox="0 0 24 24"><path d="M9 5H4v15h15v-5M12 12l9-9m-7 0h7v7"/></symbol>
+    <symbol id="edit" viewBox="0 0 24 24"><path d="M5 14 16 3l5 5L10 19l-7 2zM13 6l5 5"/></symbol>
+    <symbol id="screen" viewBox="0 0 24 24"><path d="M3 4h18v13H3zM8 21h8m-4-4v4"/></symbol>
+    <symbol id="lock" viewBox="0 0 24 24"><path d="M4 10h16v11H4zM8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></symbol>
+  </svg>
+  <header class="toolbar">
+    <div class="identity"><span class="logo"><svg><use href="#book"/></svg></span>PaperDesk</div>
+    <label class="document-name"><input id="deck-title" aria-label="演示文稿名称" placeholder="未命名演示" maxlength="120"><svg><use href="#edit"/></svg></label>
+    <div class="toolbar-actions">
+      <button id="paste-btn"><svg><use href="#clip"/></svg>粘贴内容</button>
+      <button id="import-btn"><svg><use href="#open"/></svg>打开草稿</button>
+      <input type="file" id="import-file" accept=".json,application/json" hidden>
+      <button id="save-json"><svg><use href="#save"/></svg>保存草稿</button>
+      <button id="export-btn" class="primary"><svg><use href="#save"/></svg>导出 PPTX</button>
+    </div>
+  </header>
+  <main>
+    <nav class="outline" aria-label="页面列表">
+      <div class="panel-heading"><h2>页面 <span id="slide-count"></span></h2><button id="add-slide" class="icon" title="在后面新增一页" aria-label="新增页面"><svg><use href="#plus"/></svg></button></div>
+      <div id="slide-list"></div>
+      <div class="row outline-actions">
+        <button id="move-up" title="前移本页"><svg><use href="#up"/></svg>上移</button>
+        <button id="move-down" title="后移本页"><svg><use href="#down"/></svg>下移</button>
+        <button id="delete-slide" class="icon destroy" title="删除本页" aria-label="删除本页"><svg><use href="#delete"/></svg></button>
+      </div>
+    </nav>
+    <section class="workspace" aria-label="幻灯片预览">
+      <div class="workspace-heading row">
+        <span class="tiny-row"><svg><use href="#screen"/></svg>实时预览 <span class="ratio">16:9</span></span>
+        <label class="templates">示例
+          <select id="template" aria-label="选择示例">
+            <option value="">选择示例</option>
+            <option value="lab">论文组会</option>
+            <option value="defense">研究答辩</option>
+            <option value="blank">空白文稿</option>
+          </select>
+        </label>
+      </div>
+      <div class="preview-area">
+        <article id="preview" aria-label="当前幻灯片">
+          <div class="top-marker"></div>
+          <div class="paper-label">PAPERDESK <span>/</span> 学术报告</div>
+          <h1 id="preview-title"></h1>
+          <ul id="preview-body"></ul>
+          <div class="paper-footer">
+            <a id="preview-link" target="_blank" rel="noopener noreferrer"></a>
+            <span id="preview-number"></span>
+          </div>
+        </article>
+      </div>
+      <div class="pager">
+        <button id="prev-page" class="icon" aria-label="预览上一页"><svg><use href="#prev"/></svg></button>
+        <span id="page-count"></span>
+        <button id="next-page" class="icon" aria-label="预览下一页"><svg><use href="#next"/></svg></button>
+      </div>
+      <div class="notice-row"><span id="message" role="status"></span><button id="undo" hidden>撤销</button></div>
+    </section>
+    <aside class="editor" aria-label="页面编辑">
+      <div class="panel-heading"><h2>编辑内容</h2><span id="page-tag"></span></div>
+      <div class="form">
+        <label for="slide-title">本页标题</label>
+        <textarea id="slide-title" rows="2" placeholder="简短概括本页的结论" maxlength="500"></textarea>
+        <label for="slide-body">正文要点 <small id="line-count"></small></label>
+        <textarea id="slide-body" rows="7" placeholder="每行一个要点，超过六行自动分页" maxlength="20000"></textarea>
+        <div class="tip">每行一个要点，长内容自动分页。</div>
+        <div class="separator"></div>
+        <label for="slide-source">来源与页码</label>
+        <input id="slide-source" placeholder="作者、年份、图号或 PDF 页码" maxlength="1000">
+        <label for="slide-url">原文链接 <small>可选</small></label>
+        <input id="slide-url" placeholder="zotero:// 或 https://" maxlength="2048" spellcheck="false">
+        <div class="tip" id="link-hint">添加链接后，点击预览中的来源即可回看原文。</div>
+        <div id="warning" role="status"></div>
+      </div>
+    </aside>
+  </main>
+  <footer class="bottom"><span class="tiny-row"><svg><use href="#lock"/></svg>本机编辑 · 内容不上传</span><span>草稿保留完整内容，可用 JSON 重新打开</span></footer>
+  <dialog id="paste-dialog" aria-labelledby="paste-title">
+    <h2 id="paste-title">从 Zotero 粘贴</h2>
+    <p>粘贴 PaperDesk 导出的 JSON 或纯文本。纯文本第一行作为页标题，空行分隔不同页面。</p>
+    <textarea id="paste-input" rows="9" placeholder="使用 Ctrl / ⌘ + V 粘贴内容" spellcheck="false"></textarea>
+    <p id="paste-error" role="alert"></p>
+    <div class="row">
+      <button id="paste-cancel">取消</button>
+      <button id="paste-append">追加到末尾</button>
+      <button id="paste-apply" class="primary">替换文稿</button>
+    </div>
+  </dialog>
+  <template id="paperdesk-import"></template>
+  <script src="vendor/pptxgen.bundle.js"></script>
+  <script src="export.js"></script>
+  <script src="layout.js"></script>
+  <script src="editor.js"></script>
+</body>
+</html>

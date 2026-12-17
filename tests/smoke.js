@@ -70,8 +70,25 @@ startup=async function(data,reason) {
       await until(()=>Engine.page(reader)===1,"page one");
       button("第 2 页").click();await until(()=>Engine.page(reader)===2,"citation");
       await write("Text, page validation and return jump OK");
+      button("加入 PPT").click();
+      await until(()=>get(".slides summary").textContent.includes("1 条"),"slide selection");
+      const originalSave=PaperDesk.savePresentation;
+      let exported;
+      PaperDesk.savePresentation=async deck=>{
+        check(deck.slides.length===1 && deck.slides[0].url.endsWith("?page=2"),"PPT URL");
+        check(deck.slides[0].body.includes("五次试验"),"PPT body");
+        const html=await PaperDesk.presentation(deck);
+        check(html.includes("PaperDeskPPTX")&&!html.includes('src="vendor/'),"PPT offline assets");
+        await IOUtils.writeUTF8(path("report.html"),html,{mode:"create"});
+        exported=true;
+        return true;
+      };
+      button("保存并编辑").click();
+      await until(()=>exported,"PPT export");
+      PaperDesk.savePresentation=originalSave;
+      await write("Self-contained academic slides and source link OK");
       button("存入笔记").click();
-      await until(()=>get(".paperdesk > [role=status]").textContent.includes("已保存"),"save");
+      await until(()=>get(".paperdesk > [role=status]").textContent.includes("已保存到 Obsidian"),"save");
       const meta=PaperDesk.paper(reader), content=await Notes.read(meta);
       check(content.includes("五次试验")&&content.includes("?page=2"),"note link");
       button("存入笔记").click();await pause(500);

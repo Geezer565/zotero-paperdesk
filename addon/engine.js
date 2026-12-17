@@ -2,25 +2,69 @@
 var Engine = (() => {
   const pref = "extensions.paperdesk.codex";
   const live = new Set();
-  const executable = path => {
-    if (/^[a-z]:\\/i.test(path)) return /^[a-z]:\\[^"\r\n]*\\codex\.exe$/i.test(path);
-    return /^\/[^"\r\n]*\/codex$/.test(path);
-  };
+  const executable = path => typeof path === "string" &&
+    (/^[a-z]:\\[^"<>|\x00-\x1f:]*\\codex\.exe$/i.test(path) || /^\/[^"\x00-\x1f]*\/codex$/.test(path));
+  async function usable(file) {
+    if (!executable(file)) return false;
+    try { return (await IOUtils.stat(file, {followSymlinks:true})).type === "regular"; }
+    catch { return false; } // Missing files and inaccessible paths are both optional.
+  }
+  function windowsRoot(name) {
+    const path = (Services.env.get(name) || "").replace(/\\+$/, "");
+    return /^[a-z]:\\/i.test(path) ? path : "";
+  }
+  async function storeCLI(programFiles) {
+    // Probe only OpenAI's desktop package, not its runtime, resource packs or npm shims.
+    const packages = [];
+    for (const root of programFiles) {
+      const folder = root + "\\WindowsApps";
+      let children;
+      try { children = await IOUtils.getChildren(folder); }
+      catch { continue; } // Package enumeration can be restricted on Windows.
+      for (const entry of children) {
+        const name = entry.slice(folder.length + 1);
+        const match = /^OpenAI\.Codex_(\d+\.\d+\.\d+\.\d+)_(?:x64|arm64|x86|neutral)__2p2nqsd0c76g0$/i.exec(name);
+        if (!match || entry !== folder + "\\" + name) continue;
+        packages.push({ path:entry + "\\app\\resources\\codex.exe", version:match[1].split(".").map(Number) });
+      }
+    }
+    packages.sort((a,b) => {
+      for (let i=0; i<4; i++) if (a.version[i] !== b.version[i]) return b.version[i] - a.version[i];
+      return 0;
+    });
+    for (const item of packages) if (await usable(item.path)) return item.path;
+    return "";
+  }
   async function cli() {
     const configured = Services.prefs.getStringPref(pref, "");
-    if (configured && executable(configured) && await IOUtils.exists(configured)) return configured;
-    // Use trusted install locations. Never pass a shell string or search the paper directory.
-    const local=Services.env.get("LOCALAPPDATA");
-    const candidates=Zotero.isWin ?
-      [local+"\\Microsoft\\WindowsApps\\codex.exe",local+"\\Programs\\Codex\\resources\\codex.exe"] :
-      ["/Applications/Codex.app/Contents/Resources/codex","/opt/homebrew/bin/codex","/usr/local/bin/codex","/usr/bin/codex"];
-    for (const file of candidates) {
-      if (executable(file) && await IOUtils.exists(file).catch(()=>false)) return file;
+    if (await usable(configured)) return configured;
+    // No PATH search, shell commands, registry access, or version-specific preferences.
+    if (Zotero.isWin) {
+      const programFiles = new Set(["ProgramW6432","ProgramFiles"].map(windowsRoot).filter(Boolean));
+      const store = await storeCLI(programFiles);
+      if (store) return store;
+      const local = windowsRoot("LOCALAPPDATA");
+      const roots = [...programFiles];
+      if (local) roots.push(local + "\\Programs");
+      for (const root of roots) {
+        for (const suffix of ["\\Codex\\app\\resources\\codex.exe","\\Codex\\resources\\codex.exe"]) {
+          if (await usable(root+suffix)) return root+suffix;
+        }
+      }
+      if (local) {
+        const aliases = local + "\\Microsoft\\WindowsApps\\";
+        for (const name of ["OpenAI.Codex_2p2nqsd0c76g0\\codex.exe", "codex.exe"])
+          if (await usable(aliases+name)) return aliases+name;
+      }
+    } else {
+      for (const file of ["/Applications/Codex.app/Contents/Resources/codex","/opt/homebrew/bin/codex","/usr/local/bin/codex","/usr/bin/codex"])
+        if (await usable(file)) return file;
     }
-    throw Error("请在「模型设置」里指定 Codex 可执行文件，或选择 API 模式。");
+    throw Error("未找到 Codex。请在「模型设置」里填写已安装的 codex.exe 或 codex 的完整路径，或选择 API 模式。");
   }
   async function configure(path) {
-    if (!executable(path) || !await IOUtils.exists(path) || (await IOUtils.stat(path)).type!=="regular")
+    if (typeof path === "string") path=path.trim().replace(/^"([^"]+)"$/, "$1");
+    if (path !== "" && !await usable(path))
       throw Error("请指定本机已安装的 codex.exe 或 codex 的绝对路径。");
     Services.prefs.setStringPref(pref,path);
   }
@@ -105,7 +149,9 @@ var Engine = (() => {
         await IOUtils.write(png,image,{mode:"create"});
       }
       if (signal.cancelled) throw Error("已停止。");
-      proc = await Subprocess.call({command,arguments:cliArgs(png,route.model),workdir:dir,stderr:"pipe"});
+      const args=cliArgs(png,route.model);
+      try { proc = await Subprocess.call({command,arguments:args,workdir:dir,stderr:"pipe"}); }
+      catch { throw Error("Codex 未能启动，请在「模型设置」中检查程序路径及执行权限，或改用 API。"); }
       live.add(proc);
       signal.cancel = ()=>{signal.cancelled=true;proc.kill();};
       timer = setTimeout(()=>{signal.timedOut=true; signal.cancel();}, 180000);
@@ -128,5 +174,5 @@ var Engine = (() => {
     }
   }
   function stop() { for (const p of live) p.kill(); }
-  return {cli,configure,viewer,page,getPages,screenshot,ask,stop,cliArgs,response};
+  return {cli,configure,configured:()=>Services.prefs.getStringPref(pref,""),viewer,page,getPages,screenshot,ask,stop,cliArgs,response};
 })();

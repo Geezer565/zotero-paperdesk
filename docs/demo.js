@@ -42,7 +42,11 @@ const reader={itemID:0,navigate:()=>{
   setTimeout(()=>mark.style.removeProperty("background-color"),900);
   note("已定位到第 2 页示例原文");
 }};
-const panel=makePanel(document.getElementById("panel"),document,reader,{title:"Motion study"});
+const PaperDesk={savePresentation:async deck=>{
+  note("这是演示。可点「复制稿件」后在随附的 slides/index.html 导入。");
+  return false;
+}};
+const panel=makePanel(document.getElementById("panel"),document,reader,{title:"Motion study",lib:"library",libraryID:1,key:"TESTKEYA",pdf:"TESTPDFA"});
 const find=t=>Array.from(document.querySelectorAll("button")).find(b=>b.textContent===t);
 const pick=()=>panel.select({n:2,text:sample});
 document.getElementById("pick").onclick=document.querySelector("mark").onclick=pick;

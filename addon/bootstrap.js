@@ -2,6 +2,43 @@
 var PaperDeskScope = this;
 var PaperDesk = {
   panels: new Map(), pending: new Map(), section: "",
+  async presentation(deck) {
+    const {NetUtil}=ChromeUtils.importESModule("resource://gre/modules/NetUtil.sys.mjs");
+    const template=await new Promise((resolve,reject)=>{
+      // Only the static file in this installed XPI. Never accept a path from a paper.
+      NetUtil.asyncFetch({uri:this.rootURI+"slides.html",loadUsingSystemPrincipal:true},(stream,status)=>{
+        try {
+          if(!Components.isSuccessCode(status))throw Error("无法读取离线编辑器。");
+          resolve(NetUtil.readInputStreamToString(stream,stream.available(),{charset:"UTF-8"}));
+        } catch(e){reject(e);}
+      });
+    });
+    const slot='<template id="paperdesk-import"></template>';
+    if (!template.includes(slot)) throw Error("编辑器文件不完整，请重新安装研读。");
+    const bytes=new TextEncoder().encode(JSON.stringify(deck));
+    let data="";
+    for(let offset=0;offset<bytes.length;offset+=24576)
+      data+=btoa(String.fromCharCode(...bytes.subarray(offset,offset+24576)));
+    return template.replace(slot,'<template id="paperdesk-import">'+data+'</template>');
+  },
+  async savePresentation(deck) {
+    const {FilePicker}=ChromeUtils.importESModule("chrome://zotero/content/modules/filePicker.mjs");
+    const picker=new FilePicker();
+    picker.init(Zotero.getMainWindow(),"保存含汇报内容的离线编辑网页",picker.modeSave);
+    picker.defaultString="PaperDesk - "+Logic.titlePart(deck.title)+".html";
+    picker.defaultExtension="html";
+    picker.appendFilter("HTML 网页","*.html");
+    const result=await picker.show();
+    if(result===picker.returnCancel) return false;
+    const path=picker.file;
+    if(typeof path!=="string"||!/\.html$/i.test(path)) throw Error("请选择 .html 文件。");
+    if(result!==picker.returnOK||await IOUtils.exists(path)) throw Error("请使用新文件名，已有文件已保留。");
+    const html=await this.presentation(deck);
+    await IOUtils.writeUTF8(path,html,{mode:"create",flush:true});
+    try { await Zotero.launchFile(path); }
+    catch { throw Error("网页已保存，请用浏览器打开它。"); }
+    return true;
+  },
   lookup(body) {
     const tab = body.closest("item-details");
     return tab?.tabID ? Zotero.Reader.getByTabID(tab.tabID) : null;
@@ -71,6 +108,7 @@ function onMainWindowUnload({window}) {
     if (body.ownerDocument===window.document) PaperDesk.destroy(body);
 }
 async function startup({id,rootURI}) {
+  PaperDesk.rootURI=rootURI;
   for (const name of ["logic","storage","providers","profiles","engine","ui"])
     Services.scriptloader.loadSubScript(rootURI+name+".js", PaperDeskScope, "UTF-8");
   await Zotero.initializationPromise;

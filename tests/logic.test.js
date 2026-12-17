@@ -4,6 +4,18 @@ const L = require("../addon/logic.js");
 const meta = {title:"../演示 / 多模态: <研究> | 数学?",key:"TESTKEYA",pdf:"TESTPDFA",
   libraryID:1,lib:"library",year:2026};
 
+test("Presentation includes only chosen fields, validates links and preserves the cited page",()=>{
+  const deck=L.asDeck(meta,[{question:"哪一页？",answer:"第 3 页",apiKey:"not-shared",pages:[3,6]},
+    {quote:"待确认",pages:[]}]);
+  assert.equal(deck.format,"paperdesk/1");
+  assert.equal(deck.slides[0].url,"zotero://open-pdf/library/items/TESTPDFA?page=3");
+  assert.ok(deck.slides[0].source.includes("3, 6"));
+  assert.equal(deck.slides[1].url,"zotero://select/library/items/TESTKEYA");
+  assert.ok(!JSON.stringify(deck).includes("not-shared"));
+  assert.throws(()=>L.asDeck(meta,[]));
+  assert.throws(()=>L.asDeck(meta,[{answer:"x",pages:[-1]}]));
+});
+
 test("Respect blank pages and PDF page numbers",()=>{
   const pg=L.pages("一\f\f三\f");
   assert.deepEqual(pg,["一","","三"]);

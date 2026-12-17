@@ -25,7 +25,7 @@ jobs:
           package-manager-cache: false
       - name: Test and build only the tagged version
         run: |
-          for src in addon/*.js; do node --check "$src"; done
+          for src in addon/*.js slides/*.js docs/demo.js; do node --check "$src"; done
           node --test tests/*.test.js
           python -m unittest discover -s tests
           python build.py --repo "$GITHUB_REPOSITORY" --tag "$GITHUB_REF_NAME"
@@ -58,11 +58,13 @@ jobs:
           sha256sum --check SHA256SUMS
           home="https://github.com/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME"
           cat > "$RUNNER_TEMP/notes.md" <<EOF
-          **安装**　下载下方的 **paperdesk.xpi**，拖入 Zotero 10.0.x 的「工具 → 插件」。打开 PDF，划选文字后点「问研读」，在「模型设置」里选择服务。
+          **[下载 PaperDesk 安装包](https://github.com/$GITHUB_REPOSITORY/releases/download/$GITHUB_REF_NAME/paperdesk.xpi)**　拖入 Zotero 10.0.x 的「工具 → 插件」并确认，打开 PDF 划选文字后点「问研读」。
+
+          从原文到组会，只需一个插件。核对原文页码，按需保存到 Obsidian，或点「加入 PPT → 保存并编辑」，生成带回链的可编辑幻灯片。自带离线编辑器。
 
           支持本机 Codex、OpenAI、DeepSeek、Ollama 和兼容接口。插件免费，第三方模型服务可能收费。记录摘录或个人笔记无需调用模型。
 
-          [使用指南]($home/docs/guide.md) · [版本变更]($home/CHANGELOG.md) · [隐私与收费]($home/PRIVACY.md) · [English]($home/docs/README.en.md)
+          [在线体验](https://geezer565.github.io/zotero-paperdesk/) · [使用指南]($home/docs/guide.md) · [版本变更]($home/CHANGELOG.md) · [隐私与收费]($home/PRIVACY.md) · [English]($home/docs/README.en.md)
           EOF
           gh release create "$GITHUB_REF_NAME" paperdesk.xpi updates.json SHA256SUMS \
             --repo "$GITHUB_REPOSITORY" --verify-tag --latest --notes-file "$RUNNER_TEMP/notes.md" \

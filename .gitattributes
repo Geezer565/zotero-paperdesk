@@ -2,3 +2,4 @@
 *.png binary
 *.jpg binary
 *.xpi binary
+slides/vendor/pptxgen.bundle.js binary

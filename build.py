@@ -1,7 +1,10 @@
 """Build a reproducible PaperDesk XPI using only Python's standard library."""
 
 import argparse
+import base64
 import hashlib
+import html
+from html.parser import HTMLParser
 import io
 import json
 from pathlib import Path
@@ -12,11 +15,15 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parent
 PLUGIN_ID = "paperdesk@local.research"
-FILES = (
+ADDON_FILES = (
     "manifest.json", "bootstrap.js", "logic.js", "storage.js", "ui.js",
     "engine.js", "providers.js", "profiles.js", "book.svg",
     "locale/en-US/paperdesk.ftl", "locale/zh-CN/paperdesk.ftl",
 )
+FILES = ADDON_FILES + ("slides.html",)
+SLIDE_SCRIPTS = ("vendor/pptxgen.bundle.js", "layout.js", "export.js", "editor.js")
+SLIDE_FILES = ("index.html", "style.css", "vendor/NOTICE.txt") + SLIDE_SCRIPTS
+IMPORT_SLOT = '<template id="paperdesk-import"></template>'
 OUTPUT = "paperdesk.xpi"
 LOCAL_URL = "https://paperdesk.invalid/updates.json"
 
@@ -31,35 +38,110 @@ def _digest(data):
 
 def _link(path):
     # Junctions on Windows also allow a directory to point outside the project.
-    attrs = getattr(path.lstat(), "st_file_attributes", 0)
-    return path.is_symlink() or bool(attrs & stat.FILE_ATTRIBUTE_REPARSE_POINT)
+    metadata = path.lstat()
+    attrs = getattr(metadata, "st_file_attributes", 0)
+    return stat.S_ISLNK(metadata.st_mode) or bool(attrs & stat.FILE_ATTRIBUTE_REPARSE_POINT)
 
 
-def _sources(folder):
-    if _link(folder) or not folder.is_dir():
-        raise ValueError("addon/ must be a regular directory")
-    directories = {p.as_posix() for f in FILES for p in Path(f).parents}
+def _sources(folder, allowed=ADDON_FILES):
+    if not folder.is_dir() or _link(folder):
+        raise ValueError(f"{folder.name}/ must be a regular directory")
+    directories = {p.as_posix() for f in allowed for p in Path(f).parents}
     found = {}
     for item in folder.rglob("*"):
         name = item.relative_to(folder).as_posix()
         if _link(item):
-            raise ValueError(f"Links are not allowed in addon/: {name}")
+            raise ValueError(f"Links are not allowed in {folder.name}/: {name}")
         if item.is_dir() and name in directories:
             continue
-        if name not in FILES or not item.is_file():
-            raise ValueError(f"Unexpected addon entry: {name}")
+        if name not in allowed or not item.is_file():
+            raise ValueError(f"Unexpected {folder.name} entry: {name}")
         payload = item.read_text(encoding="utf-8-sig").encode("utf-8")
         if not payload.strip():
-            raise ValueError(f"Empty addon file: {name}")
+            raise ValueError(f"Empty {folder.name} file: {name}")
         found[name] = payload
-    missing = sorted(set(FILES) - found.keys())
+    missing = sorted(set(allowed) - found.keys())
     if missing:
-        raise ValueError("Missing addon file(s): " + ", ".join(missing))
+        raise ValueError(f"Missing {folder.name} file(s): " + ", ".join(missing))
     return found
 
 
+def _csp_hash(text):
+    digest = hashlib.sha256(text.encode("utf-8")).digest()
+    return "'sha256-" + base64.b64encode(digest).decode("ascii") + "'"
+
+
+class _SlideTemplate(HTMLParser):
+    """Collect approved template tags without reserializing the document."""
+
+    def __init__(self):
+        super().__init__()
+        self.scripts = []
+        self.styles = []
+        self.policies = []
+
+    def handle_starttag(self, tag, attrs):
+        attrs = dict(attrs)
+        raw = self.get_starttag_text()
+        if tag == "script" and set(attrs) == {"src"} and attrs["src"] in SLIDE_SCRIPTS:
+            self.scripts.append((raw + "</script>", attrs["src"]))
+        elif tag == "link" and attrs == {"rel": "stylesheet", "href": "style.css"}:
+            self.styles.append(raw)
+        elif tag == "meta" and "http-equiv" in attrs:
+            if (attrs["http-equiv"] or "").lower() != "content-security-policy":
+                raise ValueError("Unexpected slide metadata")
+            self.policies.append(raw)
+        elif (tag in {"script", "style", "link", "base", "iframe", "embed", "object"}
+              or any(k.startswith("on") or k in {"src", "srcset", "style", "poster", "xlink:href"} for k in attrs)
+              or ("href" in attrs and not (attrs["href"] or "").startswith("#"))):
+            raise ValueError(f"Unexpected slide resource or inline code in <{tag}>")
+
+
+def _slides_html(folder):
+    files = _sources(folder, SLIDE_FILES)
+    page = files["index.html"].decode()
+    template = _SlideTemplate()
+    template.feed(page)
+    template.close()
+    if (sorted(name for _, name in template.scripts) != sorted(SLIDE_SCRIPTS)
+            or len(template.styles) != 1 or len(template.policies) != 1
+            or page.count(IMPORT_SLOT) != 1 or page.count("</body>") != 1):
+        raise ValueError("Missing or duplicated slide asset, import template, policy, or body")
+    style = files["style.css"].decode()
+    if re.search(r"""@import\b|url\(\s*['"]?(?!['"\s]|data:|blob:|#)""", style, re.I):
+        raise ValueError("External references are not allowed in slides/style.css")
+    # Escape closing tags before hashing. Hash the exact UTF-8 text seen by the browser.
+    style = re.sub(r"</(?=style)", r"<\\/", style, flags=re.I)
+    replacements = {template.styles[0]: "<style>" + style + "</style>"}
+    hashes = []
+    for tag, name in template.scripts:
+        script = re.sub(r"</(?=script)", r"<\\/", files[name].decode(), flags=re.I)
+        # Source maps are development assets, never fetched by the standalone editor.
+        script = re.sub(r"(?m)^[ \t]*//[#@][ \t]*sourceMappingURL=.*(?:\n|\Z)", "", script)
+        hashes.append(_csp_hash(script))
+        replacements[tag] = "<script>" + script + "</script>"
+    policy = (
+        "default-src 'none'; connect-src 'none'; object-src 'none'; "
+        "base-uri 'none'; form-action 'none'; img-src data: blob:; "
+        f"style-src {_csp_hash(style)}; script-src {' '.join(hashes)}"
+    )
+    replacements[template.policies[0]] = f'<meta http-equiv="Content-Security-Policy" content="{policy}">'
+    notice = html.escape(files["vendor/NOTICE.txt"].decode())
+    replacements["</body>"] = f'<pre id="paperdesk-licenses" hidden>{notice}</pre>\n</body>'
+    if any(page.count(tag) != 1 for tag in replacements):
+        raise ValueError("Unexpected or duplicated slide template tag")
+    if page.index(template.policies[0]) > min(page.index(tag) for tag in replacements):
+        raise ValueError("Slide CSP must precede all scripts and styles")
+    # Replace tags in one pass so script strings cannot become new placeholders.
+    pattern = "|".join(map(re.escape, replacements))
+    result = re.sub(pattern, lambda m: replacements[m.group()], page)
+    if result.count(IMPORT_SLOT) != 1:
+        raise ValueError("Ambiguous slide import target")
+    return result.encode("utf-8")
+
+
 def _package(files):
-    # Store the small text bundle without platform-specific compression differences.
+    # Store text without platform-specific compression differences.
     buf = io.BytesIO()
     with zipfile.ZipFile(buf, "w") as package:
         for name in FILES:
@@ -96,6 +178,7 @@ def build(root=ROOT, repo=None, tag=None):
         manifest["homepage_url"] = home
         app["update_url"] = f"{home}/releases/latest/download/updates.json"
     files["manifest.json"] = _json(manifest)
+    files["slides.html"] = _slides_html(root / "slides")
     xpi = _package(files)
     assets = {OUTPUT: xpi}
     if repo:
