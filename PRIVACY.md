@@ -1,6 +1,14 @@
-# 研读 0.3.0 · 隐私、权限与费用
+# 研读 · 隐私、权限与费用
 
 PaperDesk 免费开源，采用 [MIT 许可](LICENSE)。[一个 XPI](https://github.com/Geezer565/zotero-paperdesk/releases/latest/download/paperdesk.xpi) 包含 Zotero 侧栏和离线演示编辑器。请在 Zotero 插件窗口确认安装。PaperDesk 没有自建模型中转服务，不收集使用统计。
+
+## 网页工作台
+
+浏览器向 GitHub Pages 请求静态页面、PDF 阅读组件和字体映射。工作台不把选定的 PDF、笔记或稿件上传至服务器。阅读器用 [PDF.js](reader/vendor/README.md) 在本机处理文件。
+
+打开 PDF 后，文件副本、阅读位置与笔记保存在此浏览器的 IndexedDB，手动存到工作台的演示草稿也保存在这里。浏览记录、侧栏偏好和星标使用 localStorage，向编辑器传递稿件时临时使用 sessionStorage。浏览器存储按网站来源隔离，同一域名下的网页可能共享这些数据。请勿在共用电脑存放敏感资料。清理网站数据会删除浏览器中的副本，请提前导出。
+
+在「论文库」移除论文会同时移除该文件的本地阅读笔记。独立保存的演示草稿需另行删除。来源地址只带随机文件标识和页码，回跳需要同一浏览器保留对应文件。分享导出的幻灯片前请核对来源和演讲者备注。
 
 ## 哪些操作会传输数据
 

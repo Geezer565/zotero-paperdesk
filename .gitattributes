@@ -3,3 +3,5 @@
 *.jpg binary
 *.xpi binary
 slides/vendor/pptxgen.bundle.js binary
+reader/vendor/*.mjs binary
+reader/vendor/cmaps.json binary

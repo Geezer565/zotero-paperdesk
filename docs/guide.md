@@ -1,4 +1,14 @@
-# 研读 0.3.0 使用指南
+# PaperDesk 使用指南
+
+## 网页工作台
+
+打开[研究工作台](https://geezer565.github.io/zotero-paperdesk/)，点「打开论文」或拖入本地 PDF。选中正文后点「摘录选文」，也可在右侧写笔记。点「做成 PPT」按页码生成演示草稿。单击来源回到原文，长笔记会自动分页。扫描件需要手写笔记，部分加密或特殊编码的文件可能无法预览。
+
+点「新建演示」可创建空白文稿，也可打开组会、答辩模板。点「保存草稿」后选择「存到工作台」即可从「演示文稿」续改。跨设备请下载 JSON，换浏览器后用「导入草稿」打开。手机默认使用易读预览，可切换到 16:9。
+
+论文、笔记和工作台草稿保存在本浏览器，清理站点数据前请导出备份。[研读示例](https://geezer565.github.io/zotero-paperdesk/docs/demo.html)使用预设回答。需要 AI 问答或保存到 Obsidian 时，请使用 Zotero 插件。
+
+## 安装 Zotero 插件
 
 [下载 paperdesk.xpi](https://github.com/Geezer565/zotero-paperdesk/releases/latest/download/paperdesk.xpi)，打开 **Zotero 10.0.x → 工具 → 插件**，拖入 XPI，在 Zotero 中确认安装。**这一个插件包已包含 PDF 侧栏和离线 PPT 编辑器。** 做摘录和演示无需配置模型或 Obsidian。
 

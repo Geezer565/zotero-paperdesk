@@ -1,52 +1,128 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; img-src 'self' data:; style-src 'unsafe-inline'; connect-src 'none'">
-<title>研读 PaperDesk · 离线交互示例</title>
-<style>
-*{box-sizing:border-box}body{margin:0;color:#1a342f;background:#ecefea;font:14px/1.5 "Segoe UI","Microsoft YaHei",sans-serif;padding:30px 3.6% 42px}
-main{max-width:1160px;margin:auto}
-header,.brand,.shell,.actionsTop{display:flex;align-items:center}header{margin-bottom:24px;gap:15px;justify-content:space-between}
-.brand{gap:10px;font-size:24px;font-weight:700;letter-spacing:-.6px}.brand img{width:37px}small{font-weight:500;font-size:13px;color:#61746e;letter-spacing:0}
-.label{font-size:12px;font-weight:600;color:#137366;letter-spacing:1.5px}
-.shell{border:1px solid #cad5ce;background:white;box-shadow:0 14px 46px #192f2910;border-radius:15px;align-items:stretch;overflow:hidden}
-.viewer{background:#dde4df;flex:1;min-width:0}.actionsTop{padding:13px 20px;background:#f7f9f7;justify-content:space-between;border-bottom:1px solid #ced8d3;color:#526864;font-size:13px}
-.viewer button,header button{font:inherit;padding:6px 13px;border:0;border-radius:6px;color:#fff;background:#096c61;cursor:pointer}
-article{margin:24px auto;max-width:86%;background:#fff;padding:34px 8% 26px;color:#252925;font-family:Georgia,serif;box-shadow:0 2px 7px #193c3210}
-article h1{font:700 clamp(24px,2.4vw,35px)/1.05 Georgia;margin:9px 0 16px}
-article h2{font-size:18px;margin:16px 0 5px}p{margin:5px 0 13px}article p{font-size:16px;line-height:1.48}
-mark{background:#ffedb3;color:inherit;cursor:pointer}article small{font:11px "Segoe UI",sans-serif;letter-spacing:1.35px}svg{display:block;width:100%;max-height:180px;background:#f4f6f4;margin:18px 0 9px}
-aside{width:35%;min-width:345px;max-width:425px;border-left:1px solid #ced8d3;padding:14px 18px;background:white}
-h3{margin:3px;font-size:14px}aside .paperdesk{--pc:#08776b;gap:8px}aside .paperdesk .thread{max-height:unset}aside .paperdesk .question{font-size:14px}
-footer{color:#4b635c;display:flex;justify-content:space-between;gap:14px;margin-top:18px;align-items:center;flex-wrap:wrap}
-#notice{color:#0d766b;font-weight:600}.note{max-height:160px;white-space:pre-wrap;overflow:auto}
-@media(prefers-color-scheme:dark){aside{background:#182b2b;color:#eefaf4;--material-background:#182b2b}}
-@media(max-width:760px){.shell{display:block}aside{width:auto;min-width:0;max-width:none}.brand{font-size:20px}header small{display:none}article{max-width:95%;padding:23px}.actionsTop{gap:9px}header{flex-wrap:wrap}}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>机器人动作预测 · 研读示例 | PaperDesk</title>
+  <link rel="stylesheet" href="demo.css">
 </head>
-<body><main>
-<header><div class="brand"><img alt="" src="../addon/book.svg">研读 PaperDesk <small> / &nbsp; Zotero 10</small></div>
-<div class="label">离线演示 · 示例数据</div></header>
-<div class="shell">
-<section class="viewer">
-<div class="actionsTop"><span>Motion Study.pdf &nbsp; / &nbsp; 第 2 页</span><button id="pick">问研读</button></div>
-<article>
-<small>ROBOT LEARNING &nbsp; / &nbsp; ILLUSTRATIVE EXAMPLE</small>
-<h1>How often should a robot<br>replan its movements?</h1>
-<p>We consider a robot reaching for a moving block. A camera supplies a new view of the table at each control step.</p>
-<h2>2 &nbsp; Receding horizon control</h2>
-<p><mark>At each update, the policy predicts eight actions. The robot executes the first two and plans again from a fresh observation.</mark> The prediction horizon and the number of actions actually executed can differ.</p>
-<svg viewBox="0 0 500 146" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="两次预测各有八步，每次执行前两步">
-<defs><g id="steps"><rect width="32" height="30" rx="3" fill="#08776b"/><rect x="36" width="32" height="30" rx="3" fill="#08776b"/>
-<g fill="#c3dad3"><rect x="72" width="32" height="30" rx="3"/><rect x="108" width="32" height="30" rx="3"/><rect x="144" width="32" height="30" rx="3"/><rect x="180" width="32" height="30" rx="3"/><rect x="216" width="32" height="30" rx="3"/><rect x="252" width="32" height="30" rx="3"/></g></g></defs>
-<g font-family="Arial" font-size="13" fill="#24544d"><text x="19" y="46">Plan 1</text><text x="19" y="86">Plan 2</text><use href="#steps" x="101" y="26"/><use href="#steps" x="173" y="67"/>
-<path stroke="#b87d26" stroke-dasharray="4,3" d="M171 10V105"/><rect x="101" y="118" width="11" height="11" rx="2" fill="#08776b"/><text x="119" y="128">Executed</text><rect x="238" y="118" width="11" height="11" rx="2" fill="#c3dad3"/><text x="256" y="128">Predicted only</text></g>
-</svg>
-<p><strong>Figure 1.</strong> Replanning after two steps. The second plan can change with the position of the block.</p>
-</article></section>
-<aside><h3>研读</h3><div id="panel"></div></aside></div>
-<footer><span>可试用「问研读」、页码和「存入笔记」。回复为预设示例，不联网，不写入文件。</span><span id="notice" role="status"></span></footer>
-</main>
-<script src="../addon/logic.js"></script><script src="../addon/ui.js"></script><script src="demo.js"></script></body></html>
+<body>
+  <svg class="sprites" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="back" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></symbol>
+    <symbol id="paper" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8ZM14 2v6h6M8 12h8m-8 4h6"/></symbol>
+    <symbol id="ai" viewBox="0 0 24 24"><path d="m10.5 3 2.4 7.6 7.6 2.4-7.6 2.4-2.4 7.1-2.4-7.1-7-2.4 7-2.4ZM19 1v6m3-3h-6"/></symbol>
+    <symbol id="notes" viewBox="0 0 24 24"><rect width="15" height="19" x="5" y="2.5" rx="2"/><path d="M3 7h4m-4 5h4m-4 5h4m4-10h5m-5 4h4"/></symbol>
+    <symbol id="target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.5"/><path d="M2 12h2m16 0h2M12 2v2m0 16v2"/></symbol>
+    <symbol id="present" viewBox="0 0 24 24"><path d="M2 3h20M4 3v13h16V3M12 16v5m-5 0 5-3 5 3M8 12l3-3 2 2 3-4"/></symbol>
+    <symbol id="send" viewBox="0 0 24 24"><path d="M12 20V4M5 11l7-7 7 7"/></symbol>
+    <symbol id="copy" viewBox="0 0 24 24"><rect width="13" height="14" x="8" y="8" rx="2"/><path d="M5 16H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h11a2 2 0 0 1 2 2v1"/></symbol>
+    <symbol id="plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+    <symbol id="minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+  </svg>
+  <header>
+    <a class="home" href="../index.html" aria-label="返回工作台" title="返回工作台"><svg><use href="#back"/></svg>工作台</a>
+    <span class="divider"></span>
+    <strong>机器人动作预测</strong>
+    <span class="badge">研读示例</span>
+    <a class="open" href="../reader/index.html"><svg><use href="#paper"/></svg>打开 PDF</a>
+  </header>
+  <nav aria-label="示例视图">
+    <button data-view="read"><svg><use href="#paper"/></svg>原文</button>
+    <button data-view="ask"><svg><use href="#ai"/></svg>问研读</button>
+    <button data-view="notes"><svg><use href="#notes"/></svg>笔记 <span class="count"></span></button>
+  </nav>
+  <main>
+    <section class="reader" aria-label="示例论文">
+      <div class="bar">
+        <span class="page">第 2 页</span>
+        <div class="zoom">
+          <button id="less" title="缩小" aria-label="缩小"><svg><use href="#minus"/></svg></button>
+          <button id="scale" title="恢复原始大小">100%</button>
+          <button id="more" title="放大" aria-label="放大"><svg><use href="#plus"/></svg></button>
+        </div>
+        <button id="pick"><svg><use href="#ai"/></svg>问研读</button>
+      </div>
+      <div class="canvas" tabindex="0">
+        <article lang="en">
+          <div class="kicker">ROBOT LEARNING <span>02</span></div>
+          <h1>How often should a robot replan its movements?</h1>
+          <p>We consider a robot reaching for a moving block. A camera supplies a new view of the table at each control step.</p>
+          <h2>2 &nbsp; Receding horizon control</h2>
+          <p><mark id="passage">At each update, the policy predicts eight actions. The robot executes the first two and plans again from a fresh observation.</mark> The prediction horizon and the number of actions actually executed can differ.</p>
+          <figure id="figure">
+            <svg viewBox="0 0 544 166" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="两次各预测八个动作，深紫色为实际执行的两步。第二轮从第三步开始。">
+              <defs>
+                <g id="steps">
+                  <g fill="#6750d4"><rect width="36" height="34" rx="5"/><rect x="42" width="36" height="34" rx="5"/></g>
+                  <g fill="#d5d2ec"><rect x="84" width="36" height="34" rx="5"/><rect x="126" width="36" height="34" rx="5"/><rect x="168" width="36" height="34" rx="5"/><rect x="210" width="36" height="34" rx="5"/><rect x="252" width="36" height="34" rx="5"/><rect x="294" width="36" height="34" rx="5"/></g>
+                </g>
+              </defs>
+              <g font-family="Arial,sans-serif" font-size="17" fill="#302f48">
+                <text x="16" y="48">Plan 1</text><text x="16" y="96">Plan 2</text>
+                <use href="#steps" x="105" y="25"/><use href="#steps" x="189" y="73"/>
+                <path stroke="#df7f37" stroke-width="2" stroke-dasharray="4 4" d="M186 11V121"/>
+                <rect x="104" y="134" width="15" height="15" rx="3" fill="#6750d4"/><text x="128" y="147">Executed</text>
+                <rect x="301" y="134" width="15" height="15" rx="3" fill="#d5d2ec"/><text x="325" y="147">Predicted only</text>
+              </g>
+            </svg>
+            <figcaption><b>Figure 1.</b> Replanning after two steps. The second plan can change with the position of the block.</figcaption>
+          </figure>
+        </article>
+      </div>
+    </section>
+    <aside aria-label="研读侧栏">
+      <div class="tabs">
+        <button data-view="ask"><svg><use href="#ai"/></svg>问研读</button>
+        <button data-view="notes"><svg><use href="#notes"/></svg>笔记 <span class="count"></span></button>
+      </div>
+      <section id="ask">
+        <div class="scroll">
+          <button class="quote" id="locate" title="定位到原文">
+            <span class="tag"><svg><use href="#target"/></svg>选文 · 第 2 页</span>
+            <span id="quote-text" lang="en"></span>
+          </button>
+          <div id="prompts" aria-label="预设问题">
+            <button data-query="translate">翻译</button>
+            <button data-query="explain">讲直觉</button>
+            <button data-query="diagram">读图</button>
+            <button data-query="evidence">查证据</button>
+          </div>
+          <div id="response" aria-live="polite">
+            <h2 id="question"></h2>
+            <div class="answer"><p id="answer"></p></div>
+          </div>
+          <div id="actions">
+            <button id="ref" class="text-btn"><svg><use href="#target"/></svg>第 2 页</button>
+            <button id="save"><svg><use href="#notes"/></svg><span>存入笔记</span></button>
+            <button id="slides"><svg><use href="#present"/></svg>制成 PPT</button>
+            <button id="copy-answer" title="复制回答" aria-label="复制回答"><svg><use href="#copy"/></svg></button>
+          </div>
+        </div>
+        <div class="composer">
+          <p class="status" role="status" id="status">示例回复 · 不调用在线模型</p>
+          <form id="ask-form">
+            <textarea rows="2" aria-label="提问" placeholder="试问「为什么只走两步？」" maxlength="300" required></textarea>
+            <button class="primary" title="发送" aria-label="发送"><svg><use href="#send"/></svg></button>
+          </form>
+        </div>
+      </section>
+      <section id="notes-pane" class="scroll" hidden>
+        <h2>示例笔记</h2>
+        <p id="note-info">笔记只在当前页面保留，离开后会清空。</p>
+        <div id="records"></div>
+        <button class="primary" id="all-slides" hidden><svg><use href="#present"/></svg>用全部笔记制作 PPT</button>
+        <button id="resume">继续研读</button>
+      </section>
+    </aside>
+  </main>
+  <dialog id="fallback">
+    <h2>复制汇报稿</h2>
+    <p>此浏览器无法直接传递稿件。请复制下方内容，打开编辑器后点「粘贴内容」。</p>
+    <textarea id="transfer" rows="6" readonly aria-label="汇报稿内容"></textarea>
+    <div><button id="close-dialog">关闭</button><a href="../slides/index.html" class="primary">打开编辑器</a></div>
+  </dialog>
+  <script src="demo.js"></script>
+</body>
+</html>

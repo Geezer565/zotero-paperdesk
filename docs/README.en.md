@@ -1,4 +1,6 @@
-# PaperDesk for Zotero 0.3.0
+# PaperDesk for Zotero
+
+**[Open the browser workspace](https://geezer565.github.io/zotero-paperdesk/)** to read a local PDF, annotate pages, turn notes into slides and save a draft in your browser. Export Markdown and JSON before clearing browser data. PDF links from this workspace depend on the original browser's local copy. For model access and Obsidian, install the Zotero extension.
 
 [中文](../README.md) · [Download the XPI](https://github.com/Geezer565/zotero-paperdesk/releases/latest/download/paperdesk.xpi) · [Try the slide editor](https://geezer565.github.io/zotero-paperdesk/slides/) · [MIT license](../LICENSE)
 

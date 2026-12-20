@@ -2,19 +2,27 @@
 
 **读完一篇论文，留下一份能回到原文的笔记和组会 PPT。** 在 Zotero 里选段、看图、问模型，把值得留下的内容按页送到 Obsidian 或可编辑的 PowerPoint。
 
-**[下载插件 · Zotero 10.0.x](https://github.com/Geezer565/zotero-paperdesk/releases/latest/download/paperdesk.xpi)**　·　[在线试用阅读侧栏](https://geezer565.github.io/zotero-paperdesk/docs/demo.html)　·　[打开学术 PPT 编辑器](https://geezer565.github.io/zotero-paperdesk/slides/)
+**[打开研究工作台](https://geezer565.github.io/zotero-paperdesk/)**　·　[下载插件 · Zotero 10.0.x](https://github.com/Geezer565/zotero-paperdesk/releases/latest/download/paperdesk.xpi)　·　[研读示例](https://geezer565.github.io/zotero-paperdesk/docs/demo.html)　·　[学术 PPT 编辑器](https://geezer565.github.io/zotero-paperdesk/slides/)
 
 [English](docs/README.en.md) · [配置与常见问题](docs/guide.md) · [隐私与费用](PRIVACY.md) · [版本记录](CHANGELOG.md) · [MIT](LICENSE)
 
-## 我们把哪几步接在了一起
+![PaperDesk 浏览器工作台，直接打开论文或新建演示](docs/workspace.png)
+
+## 直接在浏览器里开始
+
+**打开论文 → 保存笔记 → 做成 PPT**。工作台通过 [Mozilla PDF.js](https://github.com/mozilla/pdf.js) 在浏览器中显示选定的 PDF。选中文字即可摘录，也可手写笔记。做成幻灯片后，点击来源可回到这台设备同一浏览器中的原文页。支持搜索、收藏、续读和导出 Markdown。
+
+**新建演示 → 保存草稿 → 存到工作台**。也可以从组会或答辩模板开始。选择本地存储的文稿可以继续编辑、放映和导出 PPTX。更换设备前请下载 JSON 草稿并备份笔记。网页工作台与 Zotero 文库独立，真实模型问答和 Obsidian 写入在插件中使用。
+
+## 在 Zotero 里精读
 
 - **让原文页码跟着研究结论走。** 在 PDF 里选中一句话，追问它对应哪组实验。点页码回到原文。保存成笔记、做成幻灯片后，仍可从来源回到同一篇 PDF。多页来源会列出页码并链接到第一处。
 - **一次安装，按需选工具。** 一个 XPI 内置阅读侧栏、笔记写入和离线演示编辑器。日常使用无需 Python、Node.js、后台中转或 Obsidian 插件。做摘录和 PPT 无需 AI 账号。
 - **把选择权留给读者。** 可以用已登录的 Codex、自己的 API 或本地模型。提问前选择发送范围，保存前决定哪些回答进入笔记和汇报。更换服务或模型会清空当前对话。
 
-![研读侧栏，选文、回答、页码回跳与加入 PPT](docs/preview.png)
+![网页模拟研读，试用选文翻译、读图、记笔记和制作幻灯片](docs/preview.png)
 
-上图为[交互演示](docs/demo.html)，正文和回复均为示例。演示不会调用模型或写入笔记库。
+上图为[网页交互演示](https://geezer565.github.io/zotero-paperdesk/docs/demo.html)，使用示例正文和预设回复。演示不会调用模型或写入笔记库。
 
 ## 两分钟开始
 

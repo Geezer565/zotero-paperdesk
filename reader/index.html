@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; worker-src 'self'; connect-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' data: blob:; img-src 'self' data: blob:; base-uri 'none'; form-action 'none'">
+<title>论文阅读 · PaperDesk</title>
+<link rel="icon" href="../web/mark.svg">
+<link rel="stylesheet" href="style.css">
+<script defer src="reader.js"></script>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="symbols">
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M20 12H4m7 7-7-7 7-7"/></symbol>
+  <symbol id="upload" viewBox="0 0 24 24"><path d="M4 14v5a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-5M7 9l5-5 5 5m-5-5v12"/></symbol>
+  <symbol id="file" viewBox="0 0 24 24"><path d="M6 3h8l5 5v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2ZM13 3v6h6M8 13h7m-7 4h5"/></symbol>
+  <symbol id="write" viewBox="0 0 24 24"><path d="M12 5H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7M17 4l3 3m-2-4a2.1 2.1 0 0 1 3 3L11 16l-4 1 1-4Z"/></symbol>
+  <symbol id="chevron" viewBox="0 0 24 24"><path d="m14 5-7 7 7 7"/></symbol>
+  <symbol id="plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+  <symbol id="minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+  <symbol id="close" viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></symbol>
+  <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M4 16a2 2 0 0 1-1-2V5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 1"/></symbol>
+  <symbol id="fit" viewBox="0 0 24 24"><path d="M3 5v14m18 0V5M6 12h12m-9 3-3-3 3-3m6 0 3 3-3 3"/></symbol>
+  <symbol id="save" viewBox="0 0 24 24"><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3M7 10l5 5 5-5m-5 5V3"/></symbol>
+</svg>
+<header>
+  <a class="home" href="../"><svg><use href="#arrow"/></svg>工作台</a>
+  <h1 id="file-name">论文阅读</h1>
+  <button id="open" hidden><svg><use href="#upload"/></svg><span class="wide">打开 </span>PDF</button>
+  <input id="picker" type="file" accept="application/pdf,.pdf" hidden>
+  <button id="toggle" hidden aria-controls="notes"><svg><use href="#write"/></svg>笔记</button>
+</header>
+<main>
+  <section id="empty">
+    <div class="drop">
+      <div class="emblem"><svg><use href="#file"/></svg></div>
+      <h2 id="intro">打开一篇论文</h2>
+      <p id="instruction">把 PDF 拖到这里，边读边摘录。</p>
+      <button class="primary" id="choose"><svg><use href="#upload"/></svg>选择 PDF</button>
+      <p class="privacy">文件和笔记只保存在当前浏览器，可在工作台移除。</p>
+    </div>
+  </section>
+  <section id="viewer" hidden aria-label="PDF 阅读区">
+    <div class="bar">
+      <div class="group">
+        <button id="prev" title="上一页" aria-label="上一页"><svg><use href="#chevron"/></svg></button>
+        <input id="page" aria-label="跳到指定页" inputmode="numeric" maxlength="6" value="1"><span id="total"></span>
+        <button id="next" title="下一页" aria-label="下一页"><svg class="reverse"><use href="#chevron"/></svg></button>
+      </div>
+      <div class="group">
+        <button id="minus-zoom" aria-label="缩小" title="缩小"><svg><use href="#minus"/></svg></button>
+        <span id="scale"></span>
+        <button id="plus-zoom" aria-label="放大" title="放大"><svg><use href="#plus"/></svg></button>
+        <button id="fit-zoom" aria-label="适应宽度" title="适应宽度"><svg><use href="#fit"/></svg></button>
+      </div>
+    </div>
+    <div id="scroll" tabindex="0">
+      <div id="sheet" hidden></div>
+      <div id="failure" hidden><p id="reason"></p><button id="download-pdf">下载原始 PDF</button></div>
+    </div>
+    <button id="quote" class="primary" hidden>摘录选文</button>
+  </section>
+  <aside id="notes" hidden>
+    <div class="head"><h2>阅读笔记 <span id="count"></span></h2><button id="hide" aria-label="收起笔记"><svg><use href="#close"/></svg></button></div>
+    <div class="compose">
+      <label for="memo" id="location"></label>
+      <textarea id="memo" rows="4" maxlength="16000" placeholder="写下想法，或在 PDF 中选中文字后点「摘录选文」。"></textarea>
+      <button class="primary" id="add"><svg><use href="#plus"/></svg>保存笔记</button>
+    </div>
+    <div id="entries"></div>
+    <div class="export">
+      <button id="copy-notes"><svg><use href="#copy"/></svg>复制</button>
+      <button id="download" title="导出 Markdown">导出 MD</button>
+      <button id="make-deck" class="primary" title="按页整理笔记并打开演示文稿编辑器">做成 PPT</button>
+    </div>
+  </aside>
+</main>
+<div role="status" id="message" hidden></div>
+<div id="drag" hidden>松开打开 PDF · 仅保存在此浏览器</div>
+</body>
+</html>

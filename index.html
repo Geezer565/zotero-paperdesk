@@ -1,50 +1,104 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; base-uri 'none'; form-action 'none'">
-<title>研读 PaperDesk · 从论文原文到组会 PPT</title>
-<link rel="icon" href="addon/book.svg">
-<style>
-*{box-sizing:border-box}
-body{margin:0;background:#f6f7f2;color:#12382f;font:16px/1.65 "Segoe UI","Microsoft YaHei",sans-serif}
-main{max-width:1210px;margin:auto;padding:0 4%}
-nav,footer,.brand,.actions{display:flex;align-items:center;gap:22px;flex-wrap:wrap}
-nav,footer{justify-content:space-between;padding:24px 0}
-.brand{gap:10px;font-weight:700;font-size:22px;letter-spacing:-.6px}
-.brand img{width:36px}
-a{color:#086f61;text-decoration:none;font-size:15px;font-weight:600}
-a:hover{text-decoration:underline}
-header{display:grid;grid-template-columns:43fr 57fr;gap:4%;align-items:center;margin:65px auto 80px}
-h1{font-size:clamp(38px,4vw,58px);line-height:1.2;letter-spacing:-.04em;margin:15px 0 24px}
-h1 em{font-style:normal;color:#08786a}
-p{color:#455f57;max-width:30em;margin:0 0 26px;font-size:17px}
-small,.tag{font-size:13px;color:#516b63}
-.tag{color:#08786a;font-weight:700;letter-spacing:1.3px}
-.actions{gap:18px;margin-bottom:12px}
-.primary{background:#066c5f;color:#fff;border-radius:9px;padding:12px 20px}
-.preview{width:100%;border:1px solid #c3d6cd;border-radius:14px;display:block;box-shadow:0 20px 50px #0c392313}
-section{border-block:1px solid #cfddd6;padding:40px 0;display:grid;grid-template-columns:56fr 44fr;align-items:center;gap:6%}
-h2{font-size:30px;line-height:1.28;margin:14px 0}
-@media(max-width:840px){header,section{grid-template-columns:1fr;gap:32px;margin:24px 0 28px}nav{gap:10px}nav .actions{margin:0}section>div{order:-1}main{padding-inline:6%}p{font-size:16px}h1{font-size:clamp(32px,7.6vw,50px)}}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0b0c12">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+  <title>PaperDesk · 研究工作台</title>
+  <link rel="icon" href="web/mark.svg">
+  <link rel="stylesheet" href="web/workspace.css">
+  <script defer src="web/art.js"></script>
+  <script defer src="web/workspace.js"></script>
 </head>
-<body><main>
-<nav><div class="brand"><img alt="" src="addon/book.svg">研读 PaperDesk</div><div class="actions"><a href="https://github.com/Geezer565/zotero-paperdesk/blob/main/docs/guide.md">使用指南</a><a href="https://github.com/Geezer565/zotero-paperdesk">GitHub ↗</a></div></nav>
-<header>
-<div><div class="tag">ZOTERO 10.0.x　/　免费开源</div>
-<h1>从论文到组会，<br><em>每一页都有出处。</em></h1>
-<p>在 Zotero 里选一段原文，问自己选的模型。把回答存进 Obsidian，或做成可编辑的 PPT，随时点页码回到论文。</p>
-<div class="actions"><a class="primary" href="https://github.com/Geezer565/zotero-paperdesk/releases/latest/download/paperdesk.xpi">下载插件 ↓</a><a href="docs/demo.html">体验阅读侧栏 →</a></div>
-<small>把 XPI 拖进 Zotero 的「工具 → 插件」并确认安装。</small></div>
-<a href="docs/demo.html"><img class="preview" src="docs/preview.png" alt="研读侧栏交互演示，问题与回复均为示例"></a>
-</header>
-<section><a href="slides/"><img class="preview" src="docs/slides.png" alt="学术 PPT 编辑器"></a><div>
-<div class="tag">PAPERDESK SLIDES</div>
-<h2>把读过的段落讲给别人听</h2>
-<p>选好要讲的内容，调整顺序和标题。长段落会自动分页，导出的文字在 PowerPoint 中还能继续修改。</p>
-<div class="actions"><a class="primary" href="slides/">打开 PPT 编辑器 →</a></div><small>网页在你的浏览器中处理稿件。插件也自带离线编辑器。</small></div></section>
-<footer><small>插件免费，模型服务可能另外收费。AI 回答请对照原文核实。</small><a href="https://github.com/Geezer565/zotero-paperdesk/blob/main/PRIVACY.md">隐私与费用</a></footer>
-</main></body></html>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
+    <symbol id="grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.6"/><rect x="14" y="3" width="7" height="7" rx="1.6"/><rect x="3" y="14" width="7" height="7" rx="1.6"/><rect x="14" y="14" width="7" height="7" rx="1.6"/></symbol>
+    <symbol id="books" viewBox="0 0 24 24"><path d="M3.5 4v16M8 4v16M12 6v14M15.5 4.5l5 15"/></symbol>
+    <symbol id="slide" viewBox="0 0 24 24"><path d="M2 4h20M4 4v11a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V4M12 16v4m-4 1 4-2 4 2M8 12l3-3 2 2 3-3"/></symbol>
+    <symbol id="star" viewBox="0 0 24 24"><path d="m12 2.8 3 6 6.6 1-4.8 4.6 1.15 6.6L12 17.9 6 21l1.15-6.6-4.8-4.6L9 8.8z"/></symbol>
+    <symbol id="doc" viewBox="0 0 24 24"><path d="M6 2.5h8l5 5V20a1.5 1.5 0 0 1-1.5 1.5H6A1.5 1.5 0 0 1 4.5 20V4A1.5 1.5 0 0 1 6 2.5ZM13.5 3v5H19M8 12h7.5M8 16h5"/></symbol>
+    <symbol id="search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></symbol>
+    <symbol id="panel" viewBox="0 0 24 24"><rect x="2.5" y="3.5" width="19" height="17" rx="3"/><path d="M9 4v16"/></symbol>
+    <symbol id="plus" viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></symbol>
+    <symbol id="open" viewBox="0 0 24 24"><path d="M3 18V5a1.5 1.5 0 0 1 1.5-1.5H10L13 7h6a2 2 0 0 1 2 2M3 18l2.6-6.5a1 1 0 0 1 1-.6h15l-2.4 8a1.5 1.5 0 0 1-1.5 1H4.6A1.6 1.6 0 0 1 3 18Z"/></symbol>
+    <symbol id="up" viewBox="0 0 24 24"><path d="M12 16V3M7 8l5-5 5 5M4 15v4a1.5 1.5 0 0 0 1.5 1.5h13A1.5 1.5 0 0 0 20 19v-4"/></symbol>
+    <symbol id="down" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 15v4a1.5 1.5 0 0 0 1.5 1.5h13A1.5 1.5 0 0 0 20 19v-4"/></symbol>
+    <symbol id="book" viewBox="0 0 24 24"><path d="M12 6C9 4 6 3.5 2 4v15c4-.5 7 0 10 2 3-2 6-2.5 10-2V4c-4-.5-7 0-10 2Zm0 0v15"/></symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+    <symbol id="bin" viewBox="0 0 24 24"><path d="M3 6h18M9 3h6M5 6l1 15h12l1-15M10 10v7m4-7v7"/></symbol>
+    <symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></symbol>
+    <symbol id="play" viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></symbol>
+    <symbol id="device" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2.5"/><path d="M9 21h6m-3-4v4"/></symbol>
+    <symbol id="gh" viewBox="0 0 24 24"><path stroke="none" fill="currentColor" d="M12 .85a11.45 11.45 0 0 0-3.62 22.31c.58.1.78-.24.78-.55l-.02-2.13c-3.18.7-3.86-1.34-3.86-1.34-.52-1.33-1.27-1.68-1.27-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.75 1.18 1.75 1.18 1.02 1.75 2.68 1.24 3.34.95.1-.74.4-1.24.73-1.52-2.54-.29-5.21-1.27-5.21-5.67 0-1.25.44-2.27 1.18-3.08-.12-.29-.51-1.46.11-3.04 0 0 .97-.31 3.15 1.18A11.12 11.12 0 0 1 12 6.37c.97 0 1.94.13 2.86.39 2.19-1.49 3.15-1.18 3.15-1.18.62 1.58.23 2.75.11 3.04.74.81 1.18 1.83 1.18 3.08 0 4.41-2.68 5.37-5.23 5.66.41.36.78 1.05.78 2.13l-.02 3.12c0 .31.21.66.79.55A11.45 11.45 0 0 0 12 .85Z"/></symbol>
+  </svg>
+  <aside id="rail" aria-label="侧边栏">
+    <a class="brand" href="#home" aria-label="PaperDesk 工作台"><img src="web/mark.svg" alt=""><span>PaperDesk</span></a>
+    <nav id="tabs" aria-label="主要导航">
+      <a href="#home" title="工作台"><svg><use href="#grid"/></svg><span>工作台</span></a>
+      <a href="#library" title="论文库"><svg><use href="#books"/></svg><span>论文库</span></a>
+      <a href="#slides" title="演示文稿"><svg><use href="#slide"/></svg><span>演示文稿</span></a>
+      <a href="#favorites" title="我的收藏"><svg><use href="#star"/></svg><span>我的收藏</span></a>
+    </nav>
+    <div class="sidebar-files" hidden>
+      <h3>最近打开</h3>
+      <div id="shortcuts"></div>
+    </div>
+    <div class="rail-bottom">
+      <button id="help" title="使用指南"><svg><use href="#book"/></svg><span>使用指南</span></button>
+      <a href="https://github.com/Geezer565/zotero-paperdesk" target="_blank" rel="noopener" title="GitHub"><svg><use href="#gh"/></svg><span>GitHub</span><svg class="ext"><use href="#arrow"/></svg></a>
+    </div>
+  </aside>
+  <button class="scrim" hidden aria-label="关闭导航"></button>
+  <div id="application">
+    <header>
+      <button id="toggle" class="icon" aria-label="收起侧栏" aria-controls="rail"><svg><use href="#panel"/></svg></button>
+      <a class="brand mobile" href="#home"><img src="web/mark.svg" alt="">PaperDesk</a>
+      <label class="searchbox" for="search"><svg><use href="#search"/></svg>
+        <input id="search" type="search" placeholder="搜索论文、演示和模板" autocomplete="off" aria-label="搜索论文、演示和模板"><kbd>Ctrl K</kbd>
+      </label>
+      <button class="icon mobile" id="find" aria-label="搜索"><svg><use href="#search"/></svg></button>
+      <a class="download" aria-label="下载 Zotero 插件" href="https://github.com/Geezer565/zotero-paperdesk/releases/latest/download/paperdesk.xpi" title="下载后拖入 Zotero 10 的「工具 → 插件」窗口"><svg><use href="#down"/></svg><span>下载 Zotero 插件</span></a>
+    </header>
+    <main>
+      <section id="welcome">
+        <div class="aurora" aria-hidden="true"></div>
+        <div class="intro">
+          <h1>研究工作台</h1>
+          <p>精读论文、整理笔记，制作学术演示。</p>
+          <div class="actions">
+            <button class="primary" data-action="open"><svg><use href="#open"/></svg>打开论文</button>
+            <a class="secondary" data-visit="blank" href="slides/index.html?template=blank"><svg><use href="#plus"/></svg>新建演示</a>
+          </div>
+        </div>
+      </section>
+      <section id="subhead" hidden><h1></h1><div class="actions" id="controls"></div></section>
+      <section id="collection">
+        <div class="section-head"><h2 id="sectiontitle">示例与模板</h2>
+          <div id="filters" aria-label="筛选内容">
+            <button data-filter="all" aria-pressed="true">全部</button>
+            <button data-filter="pdf" aria-pressed="false">论文</button>
+            <button data-filter="slide" aria-pressed="false">演示</button>
+          </div>
+        </div>
+        <div id="cards" class="cards"></div>
+        <div id="empty" hidden></div>
+      </section>
+      <section id="latest">
+        <div class="section-head"><h2>最近打开</h2><button data-action="import" class="link"><svg><use href="#up"/></svg>导入草稿</button></div>
+        <div id="recents"></div>
+      </section>
+      <noscript>请开启 JavaScript 后使用工作台。<a href="docs/guide.md">查看安装说明</a></noscript>
+    </main>
+  </div>
+  <input type="file" id="pdfFile" accept=".pdf,application/pdf" hidden>
+  <input type="file" id="jsonFile" accept=".json,application/json" hidden>
+  <dialog id="modal" aria-labelledby="dialogTitle">
+    <div class="section-head"><h2 id="dialogTitle"></h2><button class="icon" id="closeModal" aria-label="关闭"><svg><use href="#close"/></svg></button></div>
+    <div id="contents"></div>
+  </dialog>
+  <div id="toast" role="status" hidden></div>
+  <div id="drop" hidden>松开以导入 PDF 或演示草稿</div>
+</body></html>

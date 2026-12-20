@@ -36,17 +36,33 @@
   };
   const keys=["title","body","source","url"];
   const limit=200;
-  const copy=deck=>({title:deck.title,slides:deck.slides.map(s=>({...s}))});
+  const colors=["iris","night","pine"];
+  const copy=deck=>({...deck,slides:deck.slides.map(s=>({...s}))});
+  const web=/^https?:$/.test(location.protocol)&&!document.getElementById("paperdesk-licenses");
+  let stored=null;
   let deck=copy(examples.lab), current=0, part=0, backup=null, dirty=false, working=false;
   let pages=[], counts=[], start=0;
   const pad=n=>String(n).padStart(2,"0");
   const paste=$("paste-dialog");
+  const themes=document.querySelectorAll(".themes button");
+  const playing=()=>document.body.classList.contains("playing");
+  function palette(){
+    const active=deck.theme||"iris";
+    document.body.dataset.palette=active;
+    themes.forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.theme===active)));
+  }
+  themes.forEach(b=>b.onclick=()=>{
+    if((deck.theme||"iris")===b.dataset.theme)return;
+    deck.theme=b.dataset.theme;
+    dirty=true;palette();
+    status("已切换全稿配色。");
+  });
   function status(text,bad=false){
     $("message").textContent=text;
     $("message").classList.toggle("problem",bad);
   }
   function snapshot(){
-    backup={deck:copy(deck),current,part,dirty};
+    backup={deck:copy(deck),current,part,dirty,stored};
     $("undo").hidden=false;
   }
   function go(index,sub=0){
@@ -59,6 +75,7 @@
   function outline(scroll){
     const list=$("slide-list"),oldScroll=list.scrollTop,oldLeft=list.scrollLeft;
     const oldFocus=list.contains(document.activeElement);
+    let offset=0;
     list.replaceChildren();
     deck.slides.forEach((slide,i)=>{
       const button=make("button","slide-item");
@@ -70,12 +87,23 @@
       const label=make("span","slide-label");
       const mini=make("span","mini");
       mini.setAttribute("aria-hidden","true");
-      mini.append(make("b"));
-      const lineCount=slide.body?Math.min(6,slide.body.split(/\n/).length):0;
-      for(let j=0;j<lineCount;j++) mini.append(make("i"));
-      label.append(mini,make("span","",name+(counts[i]>1?" · "+counts[i]+" 页":"")));
+      const heading=make("b");
+      heading.style.width=Math.max(26,Math.min(82,4.6*name.length))+"%";
+      mini.append(heading);
+      const bars=make("span","mini-lines");
+      for(const line of pages[offset].body.split("\n").filter(Boolean)){
+        const bar=make("i");
+        bar.style.width=Math.min(100,Math.max(16,100*line.replace(/[\u0000-\u007F]/g,"").length/36+line.replace(/[^\u0000-\u007F]/g,"").length*100/72))+"%";
+        bars.append(bar);
+      }
+      offset+=counts[i];
+      mini.append(bars);
+      label.append(mini,make("span","caption",name+(counts[i]>1?" · "+counts[i]+" 页":"")));
       button.append(make("span","slide-index",pad(i+1)),label);
-      button.addEventListener("click",()=>go(i));
+      button.addEventListener("click",()=>{
+        go(i);
+        if(matchMedia("(max-width:980px)").matches) $("stage").scrollIntoView({block:"start"});
+      });
       list.append(button);
     });
     list.scrollTop=oldScroll;
@@ -83,7 +111,10 @@
     if(scroll){
       const btn=list.children[current];
       if(oldFocus) btn.focus({preventScroll:true});
-      btn.scrollIntoView({block:"nearest",inline:"nearest"});
+      if(matchMedia("(max-width:1179px)").matches){
+        const left=btn.getBoundingClientRect().left-list.getBoundingClientRect().left;
+        if(left<0||left+btn.offsetWidth>list.clientWidth) list.scrollLeft+=left-12;
+      } else btn.scrollIntoView({block:"nearest",inline:"nearest"});
     }
     $("slide-count").textContent=deck.slides.length;
     $("move-up").disabled=current===0;
@@ -104,6 +135,7 @@
   function preview(){
     const index=start+part;
     const slide=pages[index];
+    $("preview-label").textContent=layout.clip(deck.title,36)||"学术报告";
     $("preview-title").textContent=layout.clip(slide.title,34);
     $("preview-body").replaceChildren(...slide.body.split("\n").filter(Boolean).map(line=>make("li","",line)));
     const link=$("preview-link");
@@ -119,6 +151,7 @@
     fit();
   }
   function refresh(scroll=false){
+    palette();
     const groups=deck.slides.map(layout.pages);
     pages=groups.flat();
     counts=groups.map(g=>g.length);
@@ -144,7 +177,8 @@
     if((append?deck.slides.length:0)+next.slides.length>limit) throw Error("每份草稿最多 200 项。");
     snapshot();
     const index=append?deck.slides.length:0;
-    deck=append?{title:deck.title,slides:deck.slides.concat(next.slides)}:next;
+    deck=append?{...deck,slides:deck.slides.concat(next.slides)}:next;
+    if(!append)stored=null;
     dirty=true;
     go(index);
     status(append?"内容已追加至末尾。":"已载入新文稿，可撤销本次替换。");
@@ -163,7 +197,9 @@
         throw Error("每页至少需要 title 或 body 字段。");
       return item(field(s.title,500),field(s.body,20000),field(s.source,1000),field(s.url,2048));
     });
-    return {title:field(raw.title,120)||"未命名演示",slides};
+    const result={title:field(raw.title,120)||"未命名演示",slides};
+    if(colors.includes(raw.theme))result.theme=raw.theme;
+    return result;
   }
   function parse(text,jsonOnly=false){
     const input=text.replace(/^\uFEFF/,"").trim();
@@ -182,13 +218,13 @@
     return normalize({title:slides[0].title,slides});
   }
 
-  $("deck-title").addEventListener("input",e=>{deck.title=e.target.value;dirty=true;});
+  $("deck-title").addEventListener("input",e=>{deck.title=e.target.value;dirty=true;preview();});
   for(const key of keys) $("slide-"+key).addEventListener("input",e=>{
     deck.slides[current][key]=e.target.value;
-    if(key==="body") part=layout.pages(deck.slides[current]).length-1;
+    if(key==="body") part=layout.pages({body:e.target.value.slice(0,e.target.selectionStart)}).length-1;
     dirty=true;
     refresh();
-    status("已编辑 · 可保存 JSON 草稿");
+    status("已编辑 · 请保存草稿");
   });
   $("prev-page").onclick=()=>part>0?go(current,part-1):go(current-1,counts[current-1]-1);
   $("next-page").onclick=()=>part<counts[current]-1?go(current,part+1):go(current+1);
@@ -198,6 +234,7 @@
     dirty=true;
     go(current+1);
     status("已插入空白页。");
+    wide(false);
     $("slide-title").focus();
   };
   $("delete-slide").onclick=()=>{
@@ -221,6 +258,7 @@
     backup=null;
     $("undo").hidden=true;
     deck=state.deck;
+    stored=state.stored;
     dirty=state.dirty;
     go(state.current,state.part);
     status("已撤销上次结构改动。");
@@ -230,6 +268,62 @@
     e.target.value="";
     if(sample) replace(copy(sample));
   };
+  function wide(on){
+    document.body.classList.toggle("wide",on);
+    const b=$("toggle-editor");
+    b.setAttribute("aria-expanded",String(!on));
+    b.title=on?"展开编辑栏":"收起编辑栏";
+    b.setAttribute("aria-label",b.title);
+  }
+  $("toggle-editor").onclick=()=>wide(!document.body.classList.contains("wide"));
+  $("aspect").onclick=()=>{
+    const exact=document.body.classList.toggle("exact");
+    const button=$("aspect");
+    button.setAttribute("aria-pressed",String(exact));
+    button.textContent=exact?"大字":"16:9";
+    button.title=exact?"切换到大字阅读":"查看 16:9 幻灯片";
+  };
+  for(const id of ["title","body","link"]) $("preview-"+id).onclick=e=>{
+    if(playing()||e.currentTarget.hasAttribute("href"))return;
+    wide(false);
+    const field=$("slide-"+(id==="link"?"source":id));
+    field.focus();
+    if(id==="body"&&e.target.tagName==="LI"){
+      const str=field.value, needle=e.target.textContent;
+      const pos=str.indexOf(needle);
+      if(pos>=0) field.setSelectionRange(pos,pos+needle.length);
+    }
+  };
+  const stage=$("stage");
+  function exitStage(){
+    document.body.classList.remove("playing");
+    if(document.fullscreenElement===stage)document.exitFullscreen().catch(()=>{});
+    $("present").focus({preventScroll:true});
+  }
+  $("stop").onclick=exitStage;
+  $("present").onclick=async()=>{
+    document.body.classList.add("playing");
+    $("stop").focus({preventScroll:true});
+    if(stage.requestFullscreen)try {await stage.requestFullscreen();} catch { /* Keep window mode. */ }
+  };
+  document.addEventListener("fullscreenchange",()=>{
+    if(!document.fullscreenElement&&playing())exitStage();
+  });
+  document.addEventListener("keydown",e=>{
+    if(e.isComposing||paste.open||$("save-dialog").open)return;
+    if(playing()&&e.key==="Escape"){exitStage();return;}
+    if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==="s"){
+      e.preventDefault();$("save-choice").click();return;
+    }
+    if(e.ctrlKey||e.metaKey||e.altKey||e.target.closest("textarea,input,select"))return;
+    if(!playing()&&!e.target.closest(".workspace, .outline"))return;
+    const next=["ArrowRight","PageDown"].includes(e.key);
+    const prev=["ArrowLeft","PageUp"].includes(e.key);
+    if(next||prev){
+      e.preventDefault();
+      $(next?"next-page":"prev-page").click();
+    }
+  });
   $("paste-btn").onclick=()=>{
     $("paste-error").textContent="";
     paste.showModal();
@@ -254,7 +348,50 @@
       replace(parse(await file.text(),true));
     } catch(err){status(err.message,true);}
   };
+  function localDeck(id,value){
+    return new Promise((resolve,reject)=>{
+      const req=indexedDB.open("paperdesk-web-v1",1);
+      req.onupgradeneeded=()=>req.result.createObjectStore("files",{keyPath:"id"});
+      req.onerror=()=>reject(req.error);
+      req.onsuccess=()=>{
+        const db=req.result,tx=db.transaction("files",value?"readwrite":"readonly"),files=tx.objectStore("files");
+        const get=files.get(id);
+        let result;
+        get.onsuccess=()=>{
+          const current=get.result;
+          if(!value){result=current;return;}
+          // Never overwrite a PDF or another tab's newer edits.
+          if((!stored&&current)||(stored&&(!current||current.kind!=="deck"||current.updated!==stored.updated))){
+            tx.abort();return;
+          }
+          result={id,kind:"deck",name:value.title||"未命名演示",deck:value,updated:Date.now()};
+          files.put(result);
+        };
+        tx.onabort=()=>reject(tx.error||Error("changed"));
+        tx.oncomplete=()=>resolve(result);
+        db.close();
+      };
+    });
+  }
+  $("save-choice").onclick=()=>web?$("save-dialog").showModal():$("save-json").click();
+  $("save-cancel").onclick=()=>$("save-dialog").close();
+  $("save-local").onclick=async()=>{
+    if(!web)return;
+    $("save-local").disabled=true;
+    try{
+      const id=stored?.id||crypto.randomUUID();
+      const saved=await localDeck(id,copy(deck));
+      stored={id,updated:saved.updated};
+      history.replaceState(null,"",location.pathname+"#draft="+id);
+      dirty=false;backup=null;$("undo").hidden=true;
+      status("已存入工作台，可在「演示文稿」中继续编辑。");
+    }catch(error){
+      if(error.message==="changed"){stored=null;status("原稿已被改动或移除。再次保存将创建副本。",true);}
+      else status("浏览器暂时无法保存，请下载 JSON 草稿。",true);
+    }finally{$("save-local").disabled=false;$("save-dialog").close();}
+  };
   $("save-json").onclick=()=>{
+    $("save-dialog").close();
     const json=JSON.stringify({format:"paperdesk/1",...deck},null,2);
     const a=make("a");
     const url=URL.createObjectURL(new Blob([json],{type:"application/json;charset=utf-8"}));
@@ -274,7 +411,7 @@
     try {
       if(typeof window.PaperDeskPPTX?.exportDeck!=="function") throw Error("导出组件未加载，请检查离线包是否完整。");
       const output=layout.paginate(deck);
-      await window.PaperDeskPPTX.exportDeck(output);
+      await window.PaperDeskPPTX.exportDeck({...output,theme:deck.theme});
       status("已生成 "+output.slides.length+" 页 PPTX。");
     } catch(err) { status(err.message || "生成失败，请检查离线包。",true); }
     finally {working=false;$("export-btn").disabled=pages.length>limit;}
@@ -292,6 +429,38 @@
       deck=copy(examples.blank);
       status("无法读取内嵌稿件，请从 Zotero 重新导出。",true);
     }
-  } else status("当前为组会示例。粘贴文献内容或从空白文稿开始。");
+  } else {
+    const mode=new URLSearchParams(location.search).get("template");
+    if(!document.getElementById("paperdesk-licenses")){
+      $("home").href="../";
+      $("home").hidden=false;
+    }
+    const draftId=new URLSearchParams(location.hash.slice(1)).get("draft");
+    if(web&&draftId){
+      deck=copy(examples.blank);
+      document.querySelector("main").inert=true;
+      document.querySelector("header").inert=true;
+      localDeck(draftId).then(row=>{
+        if(row?.kind!=="deck")throw Error("not found");
+        deck=normalize(row.deck);stored={id:row.id,updated:row.updated};
+        go(0);status("已打开工作台草稿。");
+      }).catch(()=>status("未找到这份草稿，请回到工作台或打开 JSON 文件。",true))
+      .finally(()=>{document.querySelector("main").inert=false;document.querySelector("header").inert=false;});
+    } else if(mode==="demo"||mode==="import"){
+      const key=mode==="demo"?"paperdesk-demo-deck":"paperdesk-import-deck";
+      try {
+        deck=parse(sessionStorage.getItem(key)||"",true);
+        sessionStorage.removeItem(key);
+        dirty=mode==="demo";
+        status("已载入稿件，点击预览文字可编辑。");
+      } catch {
+        deck=copy(examples.blank);
+        status("未找到临时稿件，请重新打开草稿。",true);
+      }
+    } else {
+      if(Object.hasOwn(examples,mode))deck=copy(examples[mode]);
+      status("点击预览文字可编辑。");
+    }
+  }
   go(0);
 })();
